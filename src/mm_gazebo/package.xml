@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mm_gazebo</name>
+  <version>0.1.0</version>
+  <description>Indoor Gazebo Harmonic world and simulation launch</description>
+  <maintainer email="antonraj0001@gmail.com">antxnrx</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>mm_description</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
