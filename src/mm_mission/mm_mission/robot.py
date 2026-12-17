@@ -18,6 +18,7 @@ from rclpy.parameter import Parameter
 from rclpy.time import Time
 from sensor_msgs.msg import JointState
 from shape_msgs.msg import SolidPrimitive
+from std_srvs.srv import Trigger
 from tf2_ros import Buffer, TransformException, TransformListener
 from trajectory_msgs.msg import JointTrajectoryPoint
 
@@ -57,6 +58,7 @@ class Robot(Node):
         self.gripper = ActionClient(self, FollowJointTrajectory,
                                     'gripper_controller/follow_joint_trajectory')
         self.scene = self.create_client(ApplyPlanningScene, 'apply_planning_scene')
+        self.nav_active = self.create_client(Trigger, 'lifecycle_manager_navigation/is_active')
         self.cmd = self.create_publisher(TwistStamped, 'diff_drive_controller/cmd_vel', 5)
         self.joints = {}
         self.seen = {}
@@ -104,11 +106,20 @@ class Robot(Node):
             raise
 
     def wait_ready(self, timeout=240):
-        self.wait_until(self.nav.server_is_ready, timeout, 'Nav2')
+        self._wait_nav_active(timeout)
         self.wait_until(self.move_group.server_is_ready, timeout, 'MoveIt')
         self.wait_until(lambda: set(kinematics.JOINTS + FINGERS) <= set(self.joints),
                         timeout, 'joint states')
         self.wait_until(lambda: self.tf.can_transform('map', BASE, Time()), timeout, 'localization')
+
+    def _wait_nav_active(self, timeout):
+        """The action server exists before Nav2 is active, and rejects goals until then."""
+        end = time.monotonic() + timeout
+        self.wait_until(self.nav_active.service_is_ready, timeout, 'Nav2')
+        while not self._await(self.nav_active.call_async(Trigger.Request()), 30, 'Nav2 status').success:
+            if time.monotonic() > end:
+                raise StepFailed('Nav2 did not become active')
+            rclpy.spin_once(self, timeout_sec=0.5)
 
     # --- base --------------------------------------------------------------------------
     def pose(self, frame):
