@@ -30,7 +30,7 @@ diff_drive_controller:
     linear.x.max_acceleration: 0.8
     angular.z.max_velocity: 1.2
     angular.z.min_velocity: -1.2
-    angular.z.max_acceleration: 2.0
+    angular.z.max_acceleration: 5.0
 
 arm_controller:
   ros__parameters:

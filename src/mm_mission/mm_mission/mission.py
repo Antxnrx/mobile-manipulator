@@ -100,6 +100,7 @@ class Mission(Robot):
 
     def return_home(self):
         self.go_to(*HOME)
+        self.spin(1.0)   # let the base and the localization settle before reporting
         x, y, yaw = self.pose('map')
         self.get_logger().info(f'home: x={x:.3f} y={y:.3f} yaw={yaw:.3f}')
 
