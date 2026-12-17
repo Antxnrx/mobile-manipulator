@@ -3,6 +3,14 @@ FROM ros:jazzy-ros-base
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# packages.ros.org can be extremely slow; use a mirror. Packages are still verified with
+# the ROS signing key. Override with --build-arg ROS_MIRROR=http://packages.ros.org
+ARG ROS_MIRROR=https://mirror.umd.edu/packages.ros.org
+RUN grep -rlE 'https?://packages.ros.org' /etc/apt/sources.list.d /usr/share/ros-apt-source 2>/dev/null \
+      | xargs -r sed -i -E "s#https?://packages.ros.org#${ROS_MIRROR}#g" \
+ && printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' \
+      > /etc/apt/apt.conf.d/80-retries
+
 # Simulation and control (ros-gz pulls in Gazebo Harmonic via the vendor packages)
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ros-jazzy-ros-gz ros-jazzy-gz-ros2-control \
