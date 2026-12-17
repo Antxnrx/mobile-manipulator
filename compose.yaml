@@ -1,0 +1,20 @@
+name: mobile-manipulator
+services:
+  sim:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: mobile-manipulator:jazzy
+    container_name: mobile-manipulator
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:6080:6080"   # http://localhost:6080/vnc.html
+    volumes:
+      - ./src:/ws/src
+      - build:/ws/build         # named volumes: much faster than macOS bind mounts
+      - install:/ws/install
+      - log:/ws/log
+volumes:
+  build:
+  install:
+  log:
