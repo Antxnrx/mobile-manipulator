@@ -1,0 +1,17 @@
+Panels:
+  - {Class: rviz_common/Displays, Name: Displays}
+Visualization Manager:
+  Global Options: {Fixed Frame: map, Background Color: 40; 42; 46}
+  Displays:
+    - {Class: rviz_default_plugins/Map, Name: Map, Enabled: true, Topic: {Value: /map, Durability Policy: Transient Local}}
+    - {Class: rviz_default_plugins/Map, Name: Costmap, Enabled: true, Color Scheme: costmap, Alpha: 0.4, Topic: {Value: /global_costmap/costmap, Durability Policy: Transient Local}}
+    - {Class: rviz_default_plugins/RobotModel, Name: Robot, Enabled: true, Description Topic: {Value: /robot_description, Durability Policy: Transient Local}}
+    - {Class: rviz_default_plugins/LaserScan, Name: LiDAR, Enabled: true, Size (m): 0.04, Color Transformer: FlatColor, Color: 255; 90; 40, Topic: {Value: /scan}}
+    - {Class: rviz_default_plugins/Path, Name: Path, Enabled: true, Color: 40; 140; 255, Topic: {Value: /plan}}
+    - {Class: rviz_default_plugins/Image, Name: Detections, Enabled: true, Topic: {Value: /detections/image}}
+  Tools:
+    - {Class: rviz_default_plugins/MoveCamera}
+    - {Class: rviz_default_plugins/SetGoal, Topic: {Value: /goal_pose}}
+  Views:
+    Current: {Class: rviz_default_plugins/Orbit, Name: Current View, Distance: 10, Pitch: 1.1, Yaw: 4.0, Focal Point: {X: 2.5, Y: 0, Z: 0}}
+Window Geometry: {Width: 1200, Height: 800}
