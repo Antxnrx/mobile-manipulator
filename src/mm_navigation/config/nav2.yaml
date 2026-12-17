@@ -89,7 +89,7 @@ local_costmap:
       publish_frequency: 2.0
       footprint: "[[0.26, 0.24], [0.26, -0.24], [-0.26, -0.24], [-0.26, 0.24]]"
       plugins: [obstacle_layer, inflation_layer]
-      obstacle_layer: &obstacles
+      obstacle_layer:
         plugin: nav2_costmap_2d::ObstacleLayer
         observation_sources: scan
         scan:
@@ -100,7 +100,7 @@ local_costmap:
           max_obstacle_height: 2.0
           obstacle_max_range: 4.0
           raytrace_max_range: 5.0
-      inflation_layer: &inflation
+      inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
         inflation_radius: 0.55
         cost_scaling_factor: 5.0
@@ -120,8 +120,21 @@ global_costmap:
       static_layer:
         plugin: nav2_costmap_2d::StaticLayer
         map_subscribe_transient_local: true
-      obstacle_layer: *obstacles
-      inflation_layer: *inflation
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          max_obstacle_height: 2.0
+          obstacle_max_range: 4.0
+          raytrace_max_range: 5.0
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        inflation_radius: 0.55
+        cost_scaling_factor: 5.0
 
 behavior_server:
   ros__parameters:
