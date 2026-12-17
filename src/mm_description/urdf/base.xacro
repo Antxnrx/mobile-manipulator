@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!-- Original chassis and mountings. Origin of base_link is the chassis centre. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="chassis_l" value="0.50"/>
+  <xacro:property name="chassis_w" value="0.34"/>
+  <xacro:property name="chassis_h" value="0.14"/>
+  <xacro:property name="wheel_r" value="0.08"/>
+  <xacro:property name="wheel_w" value="0.05"/>
+  <xacro:property name="wheel_x" value="0.16"/>
+  <xacro:property name="wheel_y" value="0.205"/>
+  <xacro:property name="ground_clearance" value="0.06"/>
+  <xacro:property name="base_z" value="${ground_clearance + chassis_h/2}"/>
+  <xacro:property name="deck_z" value="${chassis_h/2}"/>
+  <xacro:property name="column_h" value="0.18"/>
+
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/><child link="base_link"/>
+    <origin xyz="0 0 ${base_z}"/>
+  </joint>
+
+  <link name="base_link">
+    <!-- Mass sits low in the tub (battery) so the extended arm cannot tip the robot -->
+    <xacro:box_inertial m="14" x="${chassis_l}" y="${chassis_w}" z="0.08" xyz="0 0 -0.03"/>
+    <xacro:box_visual size="${chassis_l-0.04} ${chassis_w} ${chassis_h-0.02}" xyz="0 0 -0.01" color="shell"/>
+    <xacro:box_visual size="${chassis_l} ${chassis_w+0.02} 0.02" xyz="0 0 ${deck_z-0.01}" color="graphite"/>
+    <xacro:box_visual size="0.02 ${chassis_w-0.04} 0.05" xyz="${chassis_l/2-0.01} 0 -0.03" color="graphite"/>
+    <xacro:box_visual size="0.02 ${chassis_w-0.04} 0.05" xyz="${-chassis_l/2+0.01} 0 -0.03" color="graphite"/>
+    <xacro:box_visual size="${chassis_l-0.12} ${chassis_w+0.004} 0.012" xyz="0 0 0.03" color="accent"/>
+    <collision>
+      <geometry><box size="${chassis_l} ${chassis_w} ${chassis_h}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Wheel link z axis is the axle, so the friction direction is constant as it spins -->
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_wheel">
+      <xacro:cylinder_inertial m="0.6" r="${wheel_r}" h="${wheel_w}"/>
+      <xacro:cylinder_visual r="${wheel_r}" h="${wheel_w}" color="rubber"/>
+      <xacro:cylinder_visual r="${wheel_r*0.6}" h="${wheel_w+0.004}" color="alloy"/>
+      <xacro:box_visual size="${wheel_r*1.1} 0.012 ${wheel_w+0.008}" color="graphite"/>
+      <collision>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/><child link="${name}_wheel"/>
+      <origin xyz="${x} ${y} ${wheel_r-base_z}" rpy="${-pi/2} 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit effort="10" velocity="20"/>
+      <dynamics damping="0.02"/>
+    </joint>
+    <!-- Skid steering: the tyre grips along its rolling direction, slips along the axle -->
+    <gazebo reference="${name}_wheel">
+      <mu1>0.4</mu1>
+      <mu2>1.2</mu2>
+      <fdir1>0 0 1</fdir1>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel name="front_left"  x="${wheel_x}"  y="${wheel_y}"/>
+  <xacro:wheel name="front_right" x="${wheel_x}"  y="${-wheel_y}"/>
+  <xacro:wheel name="rear_left"   x="${-wheel_x}" y="${wheel_y}"/>
+  <xacro:wheel name="rear_right"  x="${-wheel_x}" y="${-wheel_y}"/>
+
+  <!-- Vertical mounting structure for the arm -->
+  <link name="arm_column">
+    <xacro:box_inertial m="1.5" x="0.08" y="0.08" z="${column_h}" xyz="0 0 ${column_h/2}"/>
+    <xacro:box_visual size="0.16 0.16 0.012" xyz="0 0 0.006" color="graphite"/>
+    <xacro:box_visual size="0.07 0.07 ${column_h}" xyz="0 0 ${column_h/2}" color="alloy"/>
+    <xacro:box_visual size="0.10 0.008 0.07" xyz="-0.01 0.039 0.045" color="graphite"/>
+    <xacro:box_visual size="0.10 0.008 0.07" xyz="-0.01 -0.039 0.045" color="graphite"/>
+    <xacro:box_visual size="0.10 0.10 0.012" xyz="0 0 ${column_h-0.006}" color="graphite"/>
+    <collision>
+      <origin xyz="0 0 ${column_h/2}"/>
+      <geometry><box size="0.09 0.09 ${column_h}"/></geometry>
+    </collision>
+  </link>
+  <joint name="arm_column_joint" type="fixed">
+    <parent link="base_link"/><child link="arm_column"/>
+    <origin xyz="0 0 ${deck_z}"/>
+  </joint>
+</robot>
