@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<!-- 4R arm. At zero every link points straight up; positive pitch leans forward.
+     Link lengths are mirrored in mm_mission/kinematics.py (checked by a unit test). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="shoulder_h" value="0.07"/>
+  <xacro:property name="upper_l" value="0.30"/>
+  <xacro:property name="fore_l" value="0.28"/>
+  <xacro:property name="tcp_l" value="0.15"/>
+  <xacro:property name="finger_travel" value="0.04"/>
+
+  <xacro:macro name="arm_joint" params="name parent child z axis lower upper effort velocity">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/><child link="${child}"/>
+      <origin xyz="0 0 ${z}"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="${velocity}"/>
+      <dynamics damping="0.5" friction="0.1"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="arm_segment" params="name m l w">
+    <link name="${name}">
+      <xacro:box_inertial m="${m}" x="${w}" y="${w}" z="${l}" xyz="0 0 ${l/2}"/>
+      <xacro:box_visual size="${w} ${w} ${l-0.05}" xyz="0 0 ${l/2}" color="shell"/>
+      <xacro:cylinder_visual r="0.034" h="${w+0.02}" rpy="${pi/2} 0 0" color="graphite"/>
+      <xacro:cylinder_visual r="0.018" h="${w+0.026}" rpy="${pi/2} 0 0" color="accent"/>
+      <collision>
+        <origin xyz="0 0 ${l/2}"/>
+        <geometry><box size="${w} ${w} ${l-0.04}"/></geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <link name="turret">
+    <xacro:cylinder_inertial m="0.8" r="0.045" h="${shoulder_h}" xyz="0 0 ${shoulder_h/2}"/>
+    <xacro:cylinder_visual r="0.045" h="0.03" xyz="0 0 0.015" color="graphite"/>
+    <xacro:box_visual size="0.05 0.012 0.07" xyz="0 0.038 0.055" color="alloy"/>
+    <xacro:box_visual size="0.05 0.012 0.07" xyz="0 -0.038 0.055" color="alloy"/>
+    <collision>
+      <origin xyz="0 0 0.02"/>
+      <geometry><cylinder radius="0.045" length="0.036"/></geometry>
+    </collision>
+  </link>
+  <xacro:arm_joint name="arm_yaw_joint" parent="arm_column" child="turret" z="${column_h}" axis="0 0 1"
+                   lower="-2.9" upper="2.9" effort="40" velocity="1.5"/>
+
+  <xacro:arm_segment name="upper_arm" m="0.8" l="${upper_l}" w="0.045"/>
+  <xacro:arm_joint name="shoulder_joint" parent="turret" child="upper_arm" z="${shoulder_h}" axis="0 1 0"
+                   lower="-1.6" upper="1.9" effort="60" velocity="1.5"/>
+
+  <xacro:arm_segment name="forearm" m="0.5" l="${fore_l}" w="0.04"/>
+  <xacro:arm_joint name="elbow_joint" parent="upper_arm" child="forearm" z="${upper_l}" axis="0 1 0"
+                   lower="-2.5" upper="2.5" effort="40" velocity="1.5"/>
+
+  <link name="gripper_base">
+    <xacro:box_inertial m="0.25" x="0.04" y="0.11" z="0.05" xyz="0 0 0.05"/>
+    <xacro:cylinder_visual r="0.026" h="0.055" rpy="${pi/2} 0 0" color="graphite"/>
+    <xacro:box_visual size="0.035 0.035 0.05" xyz="0 0 0.035" color="alloy"/>
+    <xacro:box_visual size="0.04 0.12 0.025" xyz="0 0 0.0675" color="graphite"/>
+    <collision>
+      <origin xyz="0 0 0.0675"/>
+      <geometry><box size="0.04 0.12 0.025"/></geometry>
+    </collision>
+  </link>
+  <xacro:arm_joint name="wrist_joint" parent="forearm" child="gripper_base" z="${fore_l}" axis="0 1 0"
+                   lower="-2.2" upper="2.2" effort="20" velocity="2.0"/>
+
+  <!-- Parallel gripper: joint value is the distance of each pad from the centre line -->
+  <xacro:macro name="finger" params="side s">
+    <link name="${side}_finger">
+      <xacro:box_inertial m="0.05" x="0.03" y="0.012" z="0.09" xyz="0 ${s*0.006} 0.045"/>
+      <xacro:box_visual size="0.024 0.012 0.09" xyz="0 ${s*0.008} 0.045" color="alloy"/>
+      <xacro:box_visual size="0.03 0.004 0.04" xyz="0 ${s*0.002} 0.070" color="rubber"/>
+      <collision>
+        <origin xyz="0 ${s*0.007} 0.045"/>
+        <geometry><box size="0.03 0.014 0.09"/></geometry>
+      </collision>
+    </link>
+    <joint name="${side}_finger_joint" type="prismatic">
+      <parent link="gripper_base"/><child link="${side}_finger"/>
+      <origin xyz="0 0 0.08"/>
+      <axis xyz="0 ${s} 0"/>
+      <limit lower="0.0" upper="${finger_travel}" effort="15" velocity="0.1"/>
+      <dynamics damping="1.0"/>
+    </joint>
+    <gazebo reference="${side}_finger">
+      <mu1>2.0</mu1>
+      <mu2>2.0</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:finger side="left" s="1"/>
+  <xacro:finger side="right" s="-1"/>
+
+  <link name="tcp"/>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="gripper_base"/><child link="tcp"/>
+    <origin xyz="0 0 ${tcp_l}"/>
+  </joint>
+</robot>
