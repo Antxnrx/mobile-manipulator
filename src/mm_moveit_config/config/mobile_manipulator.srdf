@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<robot name="mobile_manipulator">
+  <group name="arm">
+    <chain base_link="arm_column" tip_link="tcp"/>
+  </group>
+  <group name="gripper">
+    <joint name="left_finger_joint"/>
+    <joint name="right_finger_joint"/>
+  </group>
+  <group_state name="stow" group="arm">
+    <joint name="arm_yaw_joint" value="0"/>
+    <joint name="shoulder_joint" value="-0.6"/>
+    <joint name="elbow_joint" value="2.0"/>
+    <joint name="wrist_joint" value="1.2"/>
+  </group_state>
+  <group_state name="open" group="gripper">
+    <joint name="left_finger_joint" value="0.04"/>
+    <joint name="right_finger_joint" value="0.04"/>
+  </group_state>
+  <group_state name="closed" group="gripper">
+    <joint name="left_finger_joint" value="0"/>
+    <joint name="right_finger_joint" value="0"/>
+  </group_state>
+  <end_effector name="gripper" parent_link="tcp" group="gripper" parent_group="arm"/>
+  <disable_collisions link1="base_link" link2="front_left_wheel" reason="Adjacent"/>
+  <disable_collisions link1="front_left_wheel" link2="arm_column" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="turret" reason="Never"/>
+  <disable_collisions link1="base_link" link2="front_right_wheel" reason="Adjacent"/>
+  <disable_collisions link1="front_right_wheel" link2="arm_column" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="turret" reason="Never"/>
+  <disable_collisions link1="base_link" link2="rear_left_wheel" reason="Adjacent"/>
+  <disable_collisions link1="rear_left_wheel" link2="arm_column" reason="Never"/>
+  <disable_collisions link1="rear_left_wheel" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="rear_left_wheel" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="rear_left_wheel" link2="turret" reason="Never"/>
+  <disable_collisions link1="base_link" link2="rear_right_wheel" reason="Adjacent"/>
+  <disable_collisions link1="rear_right_wheel" link2="arm_column" reason="Never"/>
+  <disable_collisions link1="rear_right_wheel" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="rear_right_wheel" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="rear_right_wheel" link2="turret" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="front_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="rear_left_wheel" reason="Never"/>
+  <disable_collisions link1="front_left_wheel" link2="rear_right_wheel" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="rear_left_wheel" reason="Never"/>
+  <disable_collisions link1="front_right_wheel" link2="rear_right_wheel" reason="Never"/>
+  <disable_collisions link1="rear_left_wheel" link2="rear_right_wheel" reason="Never"/>
+  <disable_collisions link1="base_link" link2="arm_column" reason="Adjacent"/>
+  <disable_collisions link1="base_link" link2="lidar_link" reason="Adjacent"/>
+  <disable_collisions link1="arm_column" link2="camera_link" reason="Adjacent"/>
+  <disable_collisions link1="arm_column" link2="turret" reason="Adjacent"/>
+  <disable_collisions link1="turret" link2="upper_arm" reason="Adjacent"/>
+  <disable_collisions link1="upper_arm" link2="forearm" reason="Adjacent"/>
+  <disable_collisions link1="forearm" link2="gripper_base" reason="Adjacent"/>
+  <disable_collisions link1="gripper_base" link2="left_finger" reason="Adjacent"/>
+  <disable_collisions link1="gripper_base" link2="right_finger" reason="Adjacent"/>
+  <disable_collisions link1="left_finger" link2="right_finger" reason="Never"/>
+  <disable_collisions link1="arm_column" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="camera_link" link2="lidar_link" reason="Never"/>
+  <disable_collisions link1="base_link" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="base_link" link2="turret" reason="Never"/>
+  <disable_collisions link1="turret" link2="camera_link" reason="Never"/>
+  <disable_collisions link1="turret" link2="lidar_link" reason="Never"/>
+</robot>
