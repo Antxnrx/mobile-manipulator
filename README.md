@@ -61,4 +61,4 @@ with the object about 1.5 cm from the pad centre. Each took 103-124 s of simulat
 - The table viewing positions are fixed in `mission.py`; only the object and the pad are
   located by the camera.
 - Detection is by colour, so other red or green items in view would confuse it.
-- The gripper checks expect a 50 mm wide, 100 mm tall object.
+- The gripper checks expect a 50 mm wide, 100 mm tall object
