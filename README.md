@@ -5,21 +5,41 @@ object with its camera, picks it up, carries it to a green drop-off pad and retu
 
 ![RViz during the drop-off approach](docs/rviz.png)
 
-## Run it
+## Run the project
 
-Needs only Docker Desktop, running. The first build downloads a lot and can take a long time.
+### Requirements
+
+- Docker Desktop (or Docker Engine with the Compose plugin), running with Linux containers enabled.
+- A Bash terminal. On Windows, use Git Bash or WSL and make sure it can run Docker commands.
+
+### Start the demo
+
+1. Open a terminal in the project folder (the folder containing `compose.yaml` and `run.sh`).
+2. Start the full simulation and its pick-and-place mission:
+
+   ```bash
+   ./run.sh demo
+   ```
+
+   The launcher builds the Docker image, builds the ROS 2 workspace, and starts the simulation.
+   The first run downloads ROS and Gazebo dependencies, so it can take several minutes.
+3. Open the simulation desktop in your browser:
+   <http://localhost:6080/vnc.html?autoconnect=true&resize=scale>
+
+Press Ctrl+C to stop the active launch. To stop the container as well, run `./run.sh stop`.
+
+### Other run options
+
+Run these commands from the same project folder and Bash terminal:
 
 | Command | What it does |
 |---|---|
-| `./run.sh demo` | Start everything and run the mission |
-| `./run.sh demo rviz:=true` | Same, with RViz open |
-| `./run.sh sim` | Start everything without the mission |
-| `./run.sh map` | Rebuild the saved map with SLAM |
-| `./run.sh test` | Arm kinematics unit tests |
-| `./run.sh shell` | Terminal inside the container |
+| `./run.sh demo rviz:=true` | Run the mission with RViz open |
+| `./run.sh sim` | Start the simulation without running the mission |
+| `./run.sh map` | Run SLAM and save a new map |
+| `./run.sh test` | Run the arm kinematics unit tests |
+| `./run.sh shell` | Open a terminal inside the running container |
 | `./run.sh stop` | Stop the container |
-
-Watch at <http://localhost:6080/vnc.html?autoconnect=true&resize=scale>. Ctrl+C ends a run.
 
 ## Packages
 
