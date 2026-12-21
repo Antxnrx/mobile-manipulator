@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Autonomous Mobile Manipulator — Project Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 20mm 18mm;
+    @bottom-center { content: counter(page); font: 9pt "Helvetica Neue", Arial, sans-serif; color: #6b7280; }
+  }
+  @page :first { @bottom-center { content: none; } }
+
+  :root {
+    --ink: #1c2027;
+    --muted: #5b6472;
+    --rule: #d9dde3;
+    --tint: #f3f5f8;
+    --accent: #b4232a;   /* the red of the target object */
+    --go: #1f7a3f;       /* the green of the drop pad */
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; color: var(--ink); background: #fff;
+    font: 10pt/1.5 Charter, "Iowan Old Style", Georgia, serif;
+  }
+  h1, h2, h3, .label, th, figcaption, .meta, .step b { font-family: "Helvetica Neue", Arial, sans-serif; }
+  h2 { font-size: 15pt; margin: 0 0 8pt; padding-top: 4pt; letter-spacing: -0.01em; }
+  h2 .n { color: var(--accent); margin-right: 6pt; }
+  h3 { font-size: 11pt; margin: 12pt 0 4pt; }
+  h2, h3 { break-after: avoid; }
+  .keep { break-inside: avoid; }
+  p { margin: 0 0 7pt; }
+  section { margin-bottom: 16pt; }
+  .break { break-before: page; }
+  code, .mono { font: 9pt/1.4 Menlo, "SF Mono", monospace; }
+  code { background: var(--tint); padding: 0 3pt; border-radius: 2pt; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+  th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em;
+       color: var(--muted); font-weight: 600; border-bottom: 1.2pt solid var(--ink); padding: 4pt 6pt; }
+  td { border-bottom: .6pt solid var(--rule); padding: 3pt 6pt; vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: var(--go); font-weight: 700; font-family: "Helvetica Neue", Arial, sans-serif; }
+
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: .6pt solid var(--rule); }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 4pt; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; }
+  .grid3 figure { margin: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+
+  .callout { background: var(--tint); border-left: 3pt solid var(--ink); padding: 7pt 10pt; margin: 8pt 0 10pt; font-size: 9.8pt; }
+  .eq { font: 9.5pt/1.7 Menlo, "SF Mono", monospace; background: var(--tint); padding: 8pt 10pt; margin: 6pt 0 10pt; }
+
+  /* cover */
+  .cover { height: 247mm; display: flex; flex-direction: column; }
+  .cover .inst { font: 600 10pt "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .cover h1 { font-size: 27pt; line-height: 1.12; margin: 54pt 0 10pt; letter-spacing: -0.02em; }
+  .cover .sub { font-size: 12.5pt; color: var(--muted); max-width: 135mm; }
+  .cover .hero { margin: 26pt 0 0; }
+  .cover .hero img { border: none; }
+  .cover .meta { margin-top: auto; font-size: 9.5pt; display: grid; grid-template-columns: 34mm 1fr; row-gap: 3pt; }
+  .cover .meta span:nth-child(odd) { color: var(--muted); }
+  .cover .bar { height: 4pt; background: linear-gradient(90deg, var(--accent) 0 50%, var(--go) 50% 100%); width: 40mm; margin-top: 14pt; }
+
+  /* mission strip */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 8pt 0 10pt; }
+  .step { border: .8pt solid var(--rule); padding: 6pt 7pt; font-size: 8.8pt; line-height: 1.4; break-inside: avoid; }
+  .step b { display: block; font-size: 8.5pt; letter-spacing: .02em; margin-bottom: 2pt; }
+  .step .t { color: var(--muted); font-family: Menlo, monospace; font-size: 8pt; }
+
+  svg text { font-family: "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div class="inst">Vijaybhoomi School of Science and Technology</div>
+  <h1>Design and Simulation of an Autonomous Mobile Manipulator Using ROS&nbsp;2</h1>
+  <p class="sub">A four-wheel robot with a four-joint arm that drives to a table in another room, finds a red object with its camera, picks it up, carries it to a green drop-off pad and returns to where it started.</p>
+  <div class="bar"></div>
+  <figure class="hero"><img src="img/5-release.png" style="height:92mm;object-fit:cover;object-position:50% 35%"><figcaption>The robot placing the object on the green drop pad in Gazebo Harmonic.</figcaption></figure>
+  <div class="meta">
+    <span>Course</span><span>IoT &amp; Robotics (STET302) — End Term Project, CO4</span>
+    <span>Student</span><span>Anton Raj Singh</span>
+    <span>Roll number</span><span>&nbsp;</span>
+    <span>Submitted</span><span>December 2026</span>
+    <span>Stack</span><span>ROS 2 Jazzy · Gazebo Harmonic · Nav2 · MoveIt 2 · URDF/Xacro</span>
+  </div>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<section class="break">
+  <h2><span class="n">1</span>Problem and objectives</h2>
+  <p>The brief asks for a mobile robot, designed and simulated in ROS&nbsp;2, that completes a full pick-and-place job on its own in an indoor environment. Nobody drives or steers it. In one run the robot must:</p>
+  <ol>
+    <li>navigate autonomously through an indoor environment,</li>
+    <li>detect and approach an object,</li>
+    <li>pick the object up with a gripper,</li>
+    <li>transport it to a designated location,</li>
+    <li>release it and return to its initial position.</li>
+  </ol>
+  <p>The robot and its chassis and mountings had to be designed by the student. Standard parts such as wheels, sensors and the gripper could follow existing models.</p>
+
+  <h3>Compliance with the specification</h3>
+  <table>
+    <thead><tr><th style="width:24%">Required</th><th style="width:30%">Specified</th><th>Implemented</th><th style="width:7%"></th></tr></thead>
+    <tbody>
+      <tr><td>Mobile base</td><td>Differential drive or steering</td><td>Skid steering (differential drive with two wheels per side)</td><td class="ok">✓</td></tr>
+      <tr><td>Drive wheels</td><td>4 wheels</td><td>4 wheels, all driven</td><td class="ok">✓</td></tr>
+      <tr><td>Robotic arm</td><td>3–4 revolute joints</td><td>4 revolute: base yaw, shoulder, elbow, wrist</td><td class="ok">✓</td></tr>
+      <tr><td>End effector</td><td>2-finger gripper</td><td>2-finger parallel gripper, 80&nbsp;mm opening</td><td class="ok">✓</td></tr>
+      <tr><td>Sensors</td><td>2D LiDAR, RGB-D camera, IMU</td><td>All three, simulated with noise</td><td class="ok">✓</td></tr>
+      <tr><td>Simulation</td><td>Gazebo Harmonic</td><td>Gazebo Harmonic (gz-sim 8)</td><td class="ok">✓</td></tr>
+      <tr><td>Middleware</td><td>ROS 2 Jazzy</td><td>ROS 2 Jazzy</td><td class="ok">✓</td></tr>
+      <tr><td>Robot description</td><td>URDF/Xacro</td><td>Xacro, split into base, arm, sensors and control files</td><td class="ok">✓</td></tr>
+      <tr><td>Manipulation</td><td>MoveIt 2</td><td>MoveIt 2 with the OMPL and Pilz planners</td><td class="ok">✓</td></tr>
+      <tr><td>Navigation</td><td>Nav2</td><td>Nav2 with AMCL on a map built with SLAM Toolbox</td><td class="ok">✓</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Expected assemblies</h3>
+  <table>
+    <thead><tr><th style="width:38%">Assembly</th><th>Where it is</th></tr></thead>
+    <tbody>
+      <tr><td>Mobile chassis</td><td><code>base_link</code>, own design, in <code>base.xacro</code></td></tr>
+      <tr><td>Wheels</td><td>Four continuous joints, radius 80&nbsp;mm</td></tr>
+      <tr><td>Vertical mounting structure for the arm</td><td><code>arm_column</code>, an 180&nbsp;mm post on the rear of the deck</td></tr>
+      <tr><td>Shoulder, elbow, wrist and gripper joints</td><td>Plus a base yaw joint, in <code>arm.xacro</code></td></tr>
+      <tr><td>Two-finger parallel gripper</td><td>Two prismatic fingers, up to 40&nbsp;mm travel each</td></tr>
+      <tr><td>LiDAR on top of the chassis</td><td>On the deck, ahead of the arm column</td></tr>
+      <tr><td>Camera near the arm or on the chassis</td><td>On a bracket fixed to the arm column, tilted down at the table</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="break">
+  <h2><span class="n">2</span>System overview</h2>
+  <p>Gazebo simulates the robot, its sensors and the two-room world. A bridge passes sensor data into ROS&nbsp;2 and passes commands back. On the ROS side each job has its own node: localization, navigation, perception, arm planning, and a mission node that runs the whole sequence.</p>
+
+  <figure>
+    <svg viewBox="0 0 680 320" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2027"/></marker>
+      </defs>
+      <g font-size="11" fill="#1c2027">
+        <!-- simulation -->
+        <rect x="10" y="20" width="150" height="270" fill="#f3f5f8" stroke="#1c2027"/>
+        <text x="85" y="40" text-anchor="middle" font-weight="700">Gazebo Harmonic</text>
+        <text x="85" y="55" text-anchor="middle" fill="#5b6472" font-size="9.5">two-room world · physics</text>
+        <rect x="24" y="70" width="122" height="28" fill="#fff" stroke="#1c2027"/><text x="85" y="88" text-anchor="middle">2D LiDAR · 8 Hz</text>
+        <rect x="24" y="106" width="122" height="28" fill="#fff" stroke="#1c2027"/><text x="85" y="124" text-anchor="middle">RGB-D camera · 5 Hz</text>
+        <rect x="24" y="142" width="122" height="28" fill="#fff" stroke="#1c2027"/><text x="85" y="160" text-anchor="middle">IMU · 50 Hz</text>
+        <rect x="24" y="200" width="122" height="40" fill="#fff" stroke="#1c2027"/><text x="85" y="216" text-anchor="middle">ros2_control</text><text x="85" y="230" text-anchor="middle" fill="#5b6472" font-size="9.5">wheels · arm · gripper</text>
+
+        <!-- ROS 2 boundary -->
+        <rect x="210" y="20" width="460" height="270" fill="none" stroke="#9aa3af" stroke-dasharray="3 3"/>
+        <text x="222" y="36" fill="#5b6472" font-size="9.5" font-weight="700">ROS 2 JAZZY</text>
+
+        <!-- ROS nodes -->
+        <rect x="228" y="50" width="122" height="40" fill="#fff" stroke="#1c2027"/><text x="289" y="67" text-anchor="middle" font-weight="700">EKF</text><text x="289" y="81" text-anchor="middle" fill="#5b6472" font-size="9.5">wheel odom + IMU gyro</text>
+        <rect x="228" y="110" width="122" height="40" fill="#fff" stroke="#1c2027"/><text x="289" y="127" text-anchor="middle" font-weight="700">AMCL / SLAM</text><text x="289" y="141" text-anchor="middle" fill="#5b6472" font-size="9.5">LiDAR + map → pose</text>
+        <rect x="228" y="200" width="122" height="40" fill="#fff" stroke="#1c2027"/><text x="289" y="217" text-anchor="middle" font-weight="700">Detector</text><text x="289" y="231" text-anchor="middle" fill="#5b6472" font-size="9.5">RGB-D → object, pad</text>
+        <rect x="398" y="70" width="112" height="40" fill="#fff" stroke="#1c2027"/><text x="454" y="87" text-anchor="middle" font-weight="700">Nav2</text><text x="454" y="101" text-anchor="middle" fill="#5b6472" font-size="9.5">plan + follow path</text>
+        <rect x="398" y="240" width="112" height="40" fill="#fff" stroke="#1c2027"/><text x="454" y="257" text-anchor="middle" font-weight="700">MoveIt 2</text><text x="454" y="271" text-anchor="middle" fill="#5b6472" font-size="9.5">OMPL · Pilz PTP</text>
+        <rect x="562" y="125" width="96" height="66" fill="#1c2027"/><text x="610" y="150" text-anchor="middle" font-weight="700" fill="#fff">Mission</text><text x="610" y="166" text-anchor="middle" fill="#cfd4dc" font-size="9.5">sequence · IK</text><text x="610" y="179" text-anchor="middle" fill="#cfd4dc" font-size="9.5">grasp checks</text>
+
+        <!-- bridge labels -->
+        <text x="185" y="112" text-anchor="middle" fill="#5b6472" font-size="8.5">sensor</text>
+        <text x="185" y="122" text-anchor="middle" fill="#5b6472" font-size="8.5">topics</text>
+      </g>
+      <g stroke="#1c2027" stroke-width="1.3" fill="none">
+        <!-- bridge: sensors in, commands out -->
+        <path d="M160 130 H208" marker-end="url(#a)"/>
+        <path d="M398 268 H380 V300 H185 V245 H162" marker-end="url(#a)" stroke-dasharray="4 3"/>
+        <path d="M454 110 V180 H380 V268" stroke-dasharray="4 3"/>
+        <!-- localization into Nav2 -->
+        <path d="M350 70 H372 V82 H396" marker-end="url(#a)"/>
+        <path d="M350 130 H372 V98 H396" marker-end="url(#a)"/>
+        <path d="M289 90 V108" marker-end="url(#a)"/>
+        <!-- detector into mission -->
+        <path d="M350 220 H535 V178 H560" marker-end="url(#a)"/>
+        <!-- mission requests -->
+        <path d="M562 140 H535 V90 H512" marker-end="url(#a)"/>
+        <path d="M562 186 H548 V260 H512" marker-end="url(#a)"/>
+      </g>
+      <text x="670" y="314" text-anchor="end" font-size="9" fill="#5b6472" font-family="Helvetica Neue, Arial">Solid: data and requests. Dashed: wheel velocity and arm/gripper trajectories back to the simulation.</text>
+    </svg>
+    <figcaption>Figure 1. Data flow between the simulation and the ROS&nbsp;2 nodes.</figcaption>
+  </figure>
+
+  <h3>Software packages</h3>
+  <table>
+    <thead><tr><th style="width:24%">Package</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>mm_description</code></td><td>Robot model in Xacro, <code>ros2_control</code> hardware interfaces and controller settings</td></tr>
+      <tr><td><code>mm_gazebo</code></td><td>Two-room indoor world with pick and drop tables, simulation launch, sensor bridge</td></tr>
+      <tr><td><code>mm_navigation</code></td><td>EKF, SLAM Toolbox, AMCL, Nav2 settings and the saved map</td></tr>
+      <tr><td><code>mm_moveit_config</code></td><td>MoveIt 2 planning groups, joint limits and planner settings</td></tr>
+      <tr><td><code>mm_mission</code></td><td>Colour and depth detector, closed-form arm kinematics, mission sequence, mapping tour, unit tests</td></tr>
+    </tbody>
+  </table>
+  <p>The whole stack runs in one Docker container with a browser-viewable desktop, so it runs the same on any computer with Docker. One script, <code>run.sh</code>, starts the demo, rebuilds the map, runs the tests or opens a shell in the container.</p>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="break">
+  <h2><span class="n">3</span>Robot design</h2>
+
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:0">Chassis and drive</h3>
+      <p>The chassis is a 500&nbsp;×&nbsp;340&nbsp;×&nbsp;140&nbsp;mm body with 60&nbsp;mm of ground clearance. It has four 160&nbsp;mm wheels, two per side, with a 410&nbsp;mm track and a 320&nbsp;mm wheelbase. Both wheels on a side get the same speed command, so the robot steers like a differential drive. This is called skid steering.</p>
+      <p>The flat top deck carries the LiDAR at the front and the arm column at the rear. That way the arm can reach forward over the LiDAR to a table without hitting it.</p>
+    </div>
+    <figure style="margin-top:0"><img src="img/2-grasp.png"><figcaption>Figure 2. The robot grasping the object. The arm column, camera bracket and deck-mounted LiDAR are visible.</figcaption></figure>
+  </div>
+
+  <table>
+    <thead><tr><th>Part</th><th class="num">Value</th><th>Part</th><th class="num">Value</th></tr></thead>
+    <tbody>
+      <tr><td>Chassis (L × W × H)</td><td class="num">0.50 × 0.34 × 0.14 m</td><td>Wheel radius / width</td><td class="num">80 / 50 mm</td></tr>
+      <tr><td>Track / wheelbase</td><td class="num">0.41 / 0.32 m</td><td>Ground clearance</td><td class="num">60 mm</td></tr>
+      <tr><td>Arm column height</td><td class="num">180 mm</td><td>Shoulder axis above floor</td><td class="num">0.45 m</td></tr>
+      <tr><td>Upper arm / forearm</td><td class="num">300 / 280 mm</td><td>Wrist to grasp point</td><td class="num">150 mm</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Arm and gripper</h3>
+  <p>The arm has four revolute joints. The base joint swings the whole arm sideways, and the shoulder, elbow and wrist joints all pitch it up and down. The gripper has two prismatic fingers that move together, each up to 40&nbsp;mm from the centre, giving an 80&nbsp;mm opening. Each joint has its own position controller (<code>JointTrajectoryController</code>), and <code>ros2_control</code> runs the controllers at 100&nbsp;Hz.</p>
+  <table>
+    <thead><tr><th>Joint</th><th>Axis</th><th class="num">Range (rad)</th><th class="num">Effort (N·m)</th><th class="num">Speed (rad/s)</th></tr></thead>
+    <tbody>
+      <tr><td>Base yaw</td><td>vertical</td><td class="num">−2.9 … 2.9</td><td class="num">40</td><td class="num">1.5</td></tr>
+      <tr><td>Shoulder</td><td>pitch</td><td class="num">−1.6 … 1.9</td><td class="num">60</td><td class="num">1.5</td></tr>
+      <tr><td>Elbow</td><td>pitch</td><td class="num">−2.5 … 2.5</td><td class="num">40</td><td class="num">1.5</td></tr>
+      <tr><td>Wrist</td><td>pitch</td><td class="num">−2.2 … 2.2</td><td class="num">20</td><td class="num">2.0</td></tr>
+      <tr><td>Fingers (×2)</td><td>prismatic</td><td class="num">0 … 0.04 m</td><td class="num">—</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Sensors</h3>
+  <table>
+    <thead><tr><th style="width:17%">Sensor</th><th style="width:30%">Mounting</th><th>Simulated characteristics</th></tr></thead>
+    <tbody>
+      <tr><td>2D LiDAR</td><td>On the deck, ahead of the arm column</td><td>360° scan, 360 samples, 0.25–10&nbsp;m, 8&nbsp;Hz, Gaussian noise σ&nbsp;=&nbsp;8&nbsp;mm. The 0.25&nbsp;m minimum range keeps the robot's own arm column out of the scan.</td></tr>
+      <tr><td>RGB-D camera</td><td>Bracket at the top of the arm column, tilted 11.5° down</td><td>320&nbsp;×&nbsp;240, 66° horizontal field of view, depth 0.05–6&nbsp;m, 5&nbsp;Hz</td></tr>
+      <tr><td>IMU</td><td>Centre of the chassis</td><td>50&nbsp;Hz. Its gyro gives the robot's turning rate.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section style="margin-top:18pt">
+  <h2><span class="n">4</span>How the robot works</h2>
+
+  <h3>Localization</h3>
+  <p>An extended Kalman filter (<code>robot_localization</code>, 30&nbsp;Hz, 2D mode) combines the forward speed measured by the wheels with the turning rate measured by the IMU gyro. Heading comes from the gyro on purpose: with skid steering the wheels slide sideways when the robot turns, so turns measured from the wheels came out about 12% too large in testing. AMCL then corrects the drift that remains by matching LiDAR scans against a saved map.</p>
+  <p>The map itself was built by the robot. It drives a fixed tour of both rooms with SLAM Toolbox running, and the result is saved with <code>map_saver_cli</code>.</p>
+
+  <h3>Navigation</h3>
+  <p>Nav2 plans a route on that map with the NavFn planner and follows it with the Regulated Pure Pursuit controller, at up to 0.4&nbsp;m/s. A goal counts as reached within 8&nbsp;cm and 0.08&nbsp;rad. Nav2 only brings the robot to a viewing position near each table. It doesn't do the final positioning, because an 8&nbsp;cm tolerance is much looser than the 15&nbsp;mm of clearance the gripper has on each side of the object.</p>
+  <figure><img src="../rviz.png" style="height:88mm;object-fit:cover;object-position:75% 50%"><figcaption>Figure 3. RViz during the drop-off approach: the saved map, LiDAR scan, Nav2 costmaps and planned path, and the robot model.</figcaption></figure>
+
+  <h3>Perception</h3>
+  <p>The detector converts each camera image to HSV colour and keeps the pixels in a red range for the object or a green range for the pad. It takes the largest connected patch and looks up the matching depth pixels to get 3D points, which it transforms into the robot's frame. The camera only sees the near side of the cylinder, so the detector takes the closest surface and moves one radius (25&nbsp;mm) further away to estimate the centre. The output is the target's position plus the height of its top surface.</p>
+
+  <h3>Final approach</h3>
+  <p>After Nav2 stops, the robot drives the last stretch on its own camera readings. It re-aims at the target every time a new detection arrives, and stops when the target is 0.45&nbsp;m ahead to within 1&nbsp;cm and 0.06&nbsp;rad. Each detection is anchored in the odometry frame, so the robot's own movement between camera frames doesn't corrupt the estimate.</p>
+
+  <h3>Arm control: closed-form inverse kinematics</h3>
+  <p>A 4-joint arm can't reach every position at every orientation. The grasp only needs the gripper pointing straight down (tool pitch φ&nbsp;=&nbsp;π), and with that fixed, each joint angle can be solved directly. In the equations, L<sub>1</sub>&nbsp;=&nbsp;0.30, L<sub>2</sub>&nbsp;=&nbsp;0.28 and L<sub>t</sub>&nbsp;=&nbsp;0.15&nbsp;m are the link lengths, and h<sub>s</sub>&nbsp;=&nbsp;0.45&nbsp;m is the shoulder height:</p>
+  <div class="eq">
+    θ<sub>1</sub> = atan2(y, x)<br>
+    r<sub>w</sub> = √(x² + y²) − L<sub>t</sub> sin φ &nbsp;&nbsp;&nbsp; z<sub>w</sub> = z − h<sub>s</sub> − L<sub>t</sub> cos φ<br>
+    θ<sub>3</sub> = acos( (r<sub>w</sub>² + z<sub>w</sub>² − L<sub>1</sub>² − L<sub>2</sub>²) / (2 L<sub>1</sub> L<sub>2</sub>) )<br>
+    θ<sub>2</sub> = atan2(r<sub>w</sub>, z<sub>w</sub>) − atan2(L<sub>2</sub> sin θ<sub>3</sub>, L<sub>1</sub> + L<sub>2</sub> cos θ<sub>3</sub>)<br>
+    θ<sub>4</sub> = φ − θ<sub>2</sub> − θ<sub>3</sub>
+  </div>
+  <p>If a target is out of reach or would need a joint past its limit, the solver rejects it before anything moves. MoveIt&nbsp;2 then plans a collision-checked path to the solved angles. Large moves use OMPL, which avoids the table. The short straight-down and straight-up moves at the grasp use the Pilz planner's <code>PTP</code> mode. While the arm is near the table, a box representing the table is added to MoveIt's collision scene. After the grasp the object is attached to the gripper in that scene, so MoveIt plans around it too.</p>
+
+  <h3>Grasp</h3>
+  <p>In Gazebo the object stays in the gripper by friction alone. Nothing artificially joins it to the fingers, so a bad grasp really drops the object. The mission checks the finger gap after closing, after lifting, after stowing the arm, after transport and before release. A gap of 40–60&nbsp;mm means the 50&nbsp;mm object is held. Anything else means it slipped, and the step is retried.</p>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section class="break">
+  <h2><span class="n">5</span>Mission sequence</h2>
+  <p>The mission node runs eight steps in order. A step that fails raises an error and is retried up to a set number of times. A failed pick first runs a recovery routine: open the gripper, stow the arm, back away and approach again.</p>
+
+  <div class="steps">
+    <div class="step"><b>1 · Navigate</b>Nav2 drives to the viewing position at the pick table.<div class="t">0–17 s · 3 tries</div></div>
+    <div class="step"><b>2 · Detect</b>The camera locates the red object in 3D.<div class="t">17–18 s · 3 tries</div></div>
+    <div class="step"><b>3 · Approach</b>Camera-guided drive to 0.45&nbsp;m from the object.<div class="t">18–24 s · 2 tries</div></div>
+    <div class="step"><b>4 · Pick</b>Hover, descend, close, lift and stow, checking the grip at each stage.<div class="t">24–42 s · 3 tries + recovery</div></div>
+    <div class="step"><b>5 · Transport</b>Nav2 carries the object to the other room.<div class="t">42–65 s · 1 try</div></div>
+    <div class="step"><b>6 · Approach pad</b>Camera-guided drive to the green pad.<div class="t">65–71 s · 2 tries</div></div>
+    <div class="step"><b>7 · Release</b>Lower, open, lift. Then check the object is within 7&nbsp;cm of the pad centre.<div class="t">71–89 s · 1 try</div></div>
+    <div class="step"><b>8 · Return home</b>Nav2 drives back to the start pose.<div class="t">89–105 s · 3 tries</div></div>
+  </div>
+  <p style="font-size:9pt;color:var(--muted)">Times are simulated seconds from the run shown in Figure 4.</p>
+
+  <div class="grid3">
+    <figure><img src="img/1-route.png"><figcaption>(a) Driving to the pick table in the far room.</figcaption></figure>
+    <figure><img src="img/2-grasp.png"><figcaption>(b) Gripper closed on the red object.</figcaption></figure>
+    <figure><img src="img/3-lift.png"><figcaption>(c) Object lifted clear of the table.</figcaption></figure>
+    <figure><img src="img/4-carry.png"><figcaption>(d) Carrying it through the doorway.</figcaption></figure>
+    <figure><img src="img/5-release.png"><figcaption>(e) Placed on the green pad.</figcaption></figure>
+    <figure><img src="img/6-home.png"><figcaption>(f) Back at the start pose, mission complete.</figcaption></figure>
+  </div>
+  <figcaption style="margin-top:6pt">Figure 4. One complete mission in Gazebo Harmonic, captured from a single run.</figcaption>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section class="break">
+  <h2><span class="n">6</span>Results</h2>
+  <p>The full mission was run six times on 21 December 2026, each time from a fresh start of the simulation. Every run completed all eight steps without a retry.</p>
+  <table>
+    <thead><tr><th>Run</th><th class="num">Mission time (sim s)</th><th class="num">Object to pad centre</th><th class="num">Final distance from start</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="num">117.9</td><td class="num">1.4 cm</td><td class="num">8.1 cm</td><td class="ok">Complete</td></tr>
+      <tr><td>2</td><td class="num">113.1</td><td class="num">1.4 cm</td><td class="num">8.4 cm</td><td class="ok">Complete</td></tr>
+      <tr><td>3</td><td class="num">110.7</td><td class="num">1.4 cm</td><td class="num">7.7 cm</td><td class="ok">Complete</td></tr>
+      <tr><td>4</td><td class="num">114.0</td><td class="num">1.4 cm</td><td class="num">7.6 cm</td><td class="ok">Complete</td></tr>
+      <tr><td>5</td><td class="num">124.4</td><td class="num">1.4 cm</td><td class="num">7.4 cm</td><td class="ok">Complete</td></tr>
+      <tr><td>6</td><td class="num">104.5</td><td class="num">1.4 cm</td><td class="num">4.2 cm</td><td class="ok">Complete</td></tr>
+      <tr><td><b>Mean</b></td><td class="num"><b>114.1</b></td><td class="num"><b>1.4 cm</b></td><td class="num"><b>7.2 cm</b></td><td><b>6 / 6</b></td></tr>
+    </tbody>
+  </table>
+  <p>The placement error was the same in every run because the object and the pad start in the same places, and the camera-guided approach repeats closely. The distance from the start comes from the robot's own localization estimate, measured after the robot settled. It is close to Nav2's 8&nbsp;cm goal tolerance. Runs 1 and 2 ended slightly outside it, because the estimate shifts a little once the robot stops. In earlier development testing, the object was also moved by up to 12&nbsp;cm from its usual spot, and the mission still succeeded, because the camera, not a fixed position, locates the object.</p>
+
+  <h3>Unit tests</h3>
+  <p>The arm kinematics have 26 automated tests (<code>./run.sh test</code>), all passing. They check that the inverse and forward kinematics agree across the grasp area to within 10<sup>−9</sup>&nbsp;m, that unreachable targets are rejected, and that the link lengths and joint limits in the solver match the URDF exactly.</p>
+
+  <h3>Problems found and how they were solved</h3>
+  <table>
+    <thead><tr><th style="width:36%">Problem</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>Wheel odometry overestimated turns by about 12%, because skid-steer wheels slide when turning.</td><td>Calibrated the wheel separation multiplier (1.12), and used the IMU gyro, not the wheels, for heading in the EKF.</td></tr>
+      <tr><td>The robot overshot its final heading at goals by about 0.13&nbsp;rad.</td><td>Braked harder and slowed the final in-place turn.</td></tr>
+      <tr><td>Nav2 rejected goals sent while it was still starting up.</td><td>The mission waits until Nav2 reports that it is active.</td></tr>
+      <tr><td>Nav2's 8&nbsp;cm accuracy was too coarse for a gripper with 15&nbsp;mm of side clearance.</td><td>Nav2 parks near the table, then a camera-guided approach places the robot to 1&nbsp;cm.</td></tr>
+      <tr><td>The ROS&nbsp;2 parameter parser rejected YAML anchors and aliases in the configuration.</td><td>Wrote the shared values out in full.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section>
+  <h2><span class="n">7</span>Limitations and future work</h2>
+  <ul>
+    <li><b>Fixed viewing positions.</b> Where the robot stops to look at each table is fixed in the mission code. Only the object and the pad are found by the camera. A next step is to locate the tables from the LiDAR map, so the robot can find a table anywhere.</li>
+    <li><b>Detection by colour.</b> Any other red or green item in view would confuse the detector. A trained object detector or shape check would make detection more robust.</li>
+    <li><b>Grasp checks assume one object size.</b> The checks expect a 50&nbsp;mm wide, 100&nbsp;mm tall object.</li>
+    <li><b>Hesitation at goals.</b> In the last few centimetres before a Nav2 goal, the robot sometimes turns left and right in place a few times before settling. Recording the velocity commands traced this to the path-following controller's turn-in-place rule when the goal is very close. Loosening the goal tolerance at the viewing positions, where the camera does the precise part anyway, should remove it.</li>
+  </ul>
+
+  <h2 style="margin-top:16pt"><span class="n">8</span>Conclusion</h2>
+  <p>The robot meets every point of the brief and the specification. It maps its environment, localizes, drives between rooms, finds an object by camera, picks it up with a friction grasp it checks, carries it to a drop-off pad, places it within 1.4&nbsp;cm of the centre, and returns to its start. It completed all six test runs in an average of 114 simulated seconds. Two design choices made this reliable: using the gyro for heading on a skid-steer base, and splitting navigation into a coarse Nav2 stage and a precise camera-guided stage.</p>
+
+  <h3>Running the project</h3>
+  <p>Docker Desktop is the only requirement. From the project folder:</p>
+  <table>
+    <tbody>
+      <tr><td style="width:40%"><code>./run.sh demo</code></td><td>Start the simulation and run the full mission</td></tr>
+      <tr><td><code>./run.sh demo rviz:=true</code></td><td>The same, with RViz open</td></tr>
+      <tr><td><code>./run.sh map</code></td><td>Rebuild the saved map with SLAM</td></tr>
+      <tr><td><code>./run.sh test</code></td><td>Run the kinematics unit tests</td></tr>
+      <tr><td><code>./run.sh stop</code></td><td>Stop the container</td></tr>
+    </tbody>
+  </table>
+  <p>The simulation is viewed in a browser at <code>http://localhost:6080/vnc.html</code>.</p>
+</section>
+
+</body>
+</html>
