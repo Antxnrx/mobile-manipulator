@@ -51,7 +51,7 @@ Watch at <http://localhost:6080/vnc.html?autoconnect=true&resize=scale>. Ctrl+C 
 - **The grasp is friction only**; nothing is artificially attached in Gazebo. The finger gap
   shows whether the object is held.
 
-## Results
+## Results.
 
 Five full missions in simulation, three with the object moved by up to 12 cm: all succeeded,
 with the object about 1.5 cm from the pad centre. Each took 103-124 s of simulated time.
