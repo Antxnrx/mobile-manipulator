@@ -56,6 +56,8 @@
 
   /* cover */
   .cover { height: 247mm; display: flex; flex-direction: column; }
+  .cover .top { display: flex; flex-direction: column; align-items: flex-start; gap: 6pt; }
+  .cover .repo { font: 9.5pt Menlo, "SF Mono", monospace; white-space: nowrap; color: var(--ink); text-decoration: none; border-bottom: .8pt solid var(--accent); }
   .cover .inst { font: 600 10pt "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .cover h1 { font-size: 27pt; line-height: 1.12; margin: 54pt 0 10pt; letter-spacing: -0.02em; }
   .cover .sub { font-size: 12.5pt; color: var(--muted); max-width: 135mm; }
@@ -78,7 +80,7 @@
 
 <!-- ============================ COVER ============================ -->
 <div class="cover">
-  <div class="inst">Vijaybhoomi School of Science and Technology</div>
+  <div class="top"><div class="inst">Vijaybhoomi School of Science and Technology</div><a class="repo" href="https://github.com/Antxnrx/mobile-manipulator">https://github.com/Antxnrx/mobile-manipulator</a></div>
   <h1>Design and Simulation of an Autonomous Mobile Manipulator Using ROS&nbsp;2</h1>
   <p class="sub">A four-wheel robot with a four-joint arm that drives to a table in another room, finds a red object with its camera, picks it up, carries it to a green drop-off pad and returns to where it started.</p>
   <div class="bar"></div>
