@@ -71,7 +71,7 @@ Run these commands from the same project folder and Bash terminal:
 - **The grasp is friction only**; nothing is artificially attached in Gazebo. The finger gap
   shows whether the object is held.
 
-## Results.
+## Results
 
 Five full missions in simulation, three with the object moved by up to 12 cm: all succeeded,
 with the object about 1.5 cm from the pad centre. Each took 103-124 s of simulated time.
@@ -81,4 +81,12 @@ with the object about 1.5 cm from the pad centre. Each took 103-124 s of simulat
 - The table viewing positions are fixed in `mission.py`; only the object and the pad are
   located by the camera.
 - Detection is by colour, so other red or green items in view would confuse it.
-- The gripper checks expect a 50 mm wide, 100 mm tall object
+- The gripper checks expect an object about 50 mm wide and 100 mm tall.
+
+## Troubleshooting
+
+- If the browser desktop does not load, confirm that the container is running with
+  `docker compose ps` and that port 6080 is available on the host.
+- To inspect container output, run `docker compose logs -f sim` from the project folder.
+- If a run is still active, press Ctrl+C in the terminal where `./run.sh` was started.
+  Use `./run.sh stop` to stop the container afterward.
